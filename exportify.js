@@ -1,4 +1,4 @@
-const SPOTIFY_CLIENT_ID = "VOTRE_CLIENT_ID"
+const SPOTIFY_CLIENT_ID = "17eb276fb40a44c99ed9390404f444de"
 const SPOTIFY_REDIRECT_URI = "https://ppgithub664.github.io/exportify-test/"
 
 // A collection of functions to create and send API queries
