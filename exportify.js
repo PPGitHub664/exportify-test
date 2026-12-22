@@ -1,3 +1,6 @@
+const SPOTIFY_CLIENT_ID = "VOTRE_CLIENT_ID"
+const SPOTIFY_REDIRECT_URI = "https://ppgithub664.github.io/exportify-test/"
+
 // A collection of functions to create and send API queries
 const utils = {
 	// Send a request to the Spotify server to let it know we want a session. This is literally accomplished by navigating
@@ -17,8 +20,8 @@ const utils = {
 		let code_challenge = btoa(String.fromCharCode(...new Uint8Array(hashed))).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_')
 
 		localStorage.setItem('code_verifier', code_verifier) // save the random string secret
-		location = "https://accounts.spotify.com/authorize?client_id=d99b082b01d74d61a100c9a0e056380b" +
-			"&redirect_uri=" + encodeURIComponent(location.origin) +
+		location = "https://accounts.spotify.com/authorize?client_id=" + encodeURIComponent(SPOTIFY_CLIENT_ID) +
+			"&redirect_uri=" + encodeURIComponent(SPOTIFY_REDIRECT_URI) +
 			"&scope=playlist-read-private%20playlist-read-collaborative%20user-library-read" + // access to particular scopes of info defined here
 			"&response_type=code&code_challenge_method=S256&code_challenge=" + code_challenge
 	},
@@ -40,7 +43,7 @@ const utils = {
 			return utils.apiCall(url, response.headers.get('Retry-After')*1000) } // API Rate-limiting encountered, so tail-call replacement request on a delay
 		else if (response.status == 502 && bad_gateway_retries > 0) {
 			if (!error.innerHTML.includes("fa-bolt")) { error.innerHTML += '<p><i class="fa fa-bolt" style="font-size: 50px; margin-bottom: 20px">\
-				</i></p><p>Exportify has encountered a <a target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/502">\
+				</i></p><p>Exportify has encountered a <a target="_blank" href="https://developer.spotify.com/documentation/web-api/concepts/rate-limits">\
 				bad gateway</a> while querying endpoint ' + url.split('?')[0] + '!<br/>Retries are implemented, so your download may still succeed. \
 				But <a href="https://github.com/pavelkomarov/exportify/issues">I would be interested to hear about this.</a></p><br/>' }
             return utils.apiCall(url, (3-bad_gateway_retries)*1000, bad_gateway_retries-1) }
@@ -52,7 +55,7 @@ const utils = {
 	// second, which is almost always long enough for the logout request to go through.
 	logout() {
 		localStorage.clear() // otherwise when the page is reloaded it still just finds and uses the access_token
-		let logout = open("https://www.spotify.com/logout"); setTimeout(() => {logout.close(); location = location.origin}, 1000)
+		let logout = open("https://www.spotify.com/logout"); setTimeout(() => {logout.close(); location = SPOTIFY_REDIRECT_URI}, 1000)
 	}
 }
 
@@ -322,7 +325,7 @@ let PlaylistExporter = {
 onload = async () => {
 	if (code) { // snagged from url by inline script at top of index.html
 		let response = await fetch("https://accounts.spotify.com/api/token", { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-			body: new URLSearchParams({client_id: "d99b082b01d74d61a100c9a0e056380b", grant_type: 'authorization_code', code: code, redirect_uri: location.origin,
+			body: new URLSearchParams({client_id: SPOTIFY_CLIENT_ID, grant_type: 'authorization_code', code: code, redirect_uri: SPOTIFY_REDIRECT_URI,
 				code_verifier: localStorage.getItem('code_verifier')}) }) // POST to get the access token, then fish it out of the response body
 		localStorage.setItem('access_token', (await response.json()).access_token) // https://stackoverflow.com/questions/59555534/why-is-json-asynchronous
 		localStorage.setItem('access_token_timestamp', Date.now())
